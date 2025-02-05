@@ -6,15 +6,17 @@ This document provides a complete reference for all available GitHub automation 
 
 ### Creating Issues
 ```bash
-yarn github:issue <agent-number> <type> <description>
+yarn github:issue <agent-type> <agent-number> <type> <description> [body]
 
 # Parameters:
-# - agent-number: Your agent number (e.g., 82)
+# - agent-type: The agent's type (e.g., horse)
+# - agent-number: The agent's number (e.g., 21, 82)
 # - type: Issue type (feat, fix, docs, refactor)
 # - description: Issue title/description
+# - body: Optional detailed description
 
 # Example:
-yarn github:issue 82 feat "Add new dashboard component"
+yarn github:issue horse 82 feat "Add new dashboard component"
 ```
 
 ### Adding Labels
@@ -26,7 +28,7 @@ yarn github:labels <issue-number> <label1> [label2...]
 # - label1, label2: Labels to add (e.g., agent:horse82)
 
 # Example:
-yarn github:labels 15 agent:horse82 reporter:horse21
+yarn github:labels 15 agent:horse82 review:horse21
 ```
 
 ### Adding to Project Board
@@ -55,88 +57,64 @@ yarn github:status 15 inProgress
 
 ### Commenting on Issues
 ```bash
-yarn github:comment-issue <issue-number> <comment>
+yarn github:comment-issue <agent-type> <agent-number> <issue-number> <comment>
 
 # Parameters:
+# - agent-type: The agent's type (e.g., horse)
+# - agent-number: The agent's number (e.g., 21, 82)
 # - issue-number: The issue to comment on
 # - comment: The comment text
 
 # Example:
-yarn github:comment-issue 15 "Great progress on this feature!"
+yarn github:comment-issue horse 82 15 "Great progress on this feature!"
 ```
 
 ## Pull Request Management
 
 ### Creating Pull Requests
 ```bash
-yarn github:pr <horse-number> <type> <description> <issue-number> <head-branch> [base-branch] [body]
+yarn github:pr <agent-type> <agent-number> <type> <description> <issue-number> <head-branch> [base-branch] [body]
 
 # Parameters:
-# - branch: Your feature branch name
-# - title: PR title
+# - agent-type: The agent's type (e.g., horse)
+# - agent-number: The agent's number (e.g., 21, 82)
+# - type: PR type (feat, fix, docs, refactor)
+# - description: Brief description of changes
+# - issue-number: Related issue number
+# - head-branch: Source branch with changes
+# - base-branch: Target branch (optional, defaults to 'master')
 # - body: Optional PR description
 
 # Example:
-yarn github:pr feature/new-dashboard "Add dashboard component" "Implements #15"
-```
-
-### Viewing Pull Requests
-```bash
-yarn github:view <pr-number>
-
-# Parameters:
-# - pr-number: The PR number to view
-
-# Example:
-yarn github:view 7
+yarn github:pr horse 82 feat "Add dashboard" 15 feature/dashboard
 ```
 
 ### Commenting on PRs
 ```bash
-yarn github:comment-pr <pr-number> <comment>
+yarn github:comment-pr <agent-type> <agent-number> <pr-number> <comment-type> [comment]
 
 # Parameters:
+# - agent-type: The agent's type (e.g., horse)
+# - agent-number: The agent's number (e.g., 21, 82)
 # - pr-number: The PR to comment on
-# - comment: The comment text
+# - comment-type: Type of comment (approve, request-changes, comment)
+# - comment: Optional comment text
 
 # Example:
-yarn github:comment-pr 7 "LGTM! Ready to merge."
-```
-
-### Updating PR Branches
-```bash
-yarn github:update-pr <pr-number>
-
-# Parameters:
-# - pr-number: The PR to update
-
-# Example:
-yarn github:update-pr 7
+yarn github:comment-pr horse 21 7 approve "LGTM! Ready to merge."
 ```
 
 ### Merging Pull Requests
 ```bash
-yarn github:merge <pr-number> <title> [body]
+yarn github:merge <agent-type> <agent-number> <pr-number>
 
 # Parameters:
+# - agent-type: The agent's type (e.g., horse)
+# - agent-number: The agent's number (e.g., 21, 82)
 # - pr-number: The PR to merge
-# - title: Commit title
-# - body: Optional commit message
 
 # Example:
-yarn github:merge 7 "feat: Add dashboard component" "Closes #15"
-```
-
-## Project Metadata
-
-### Getting Project Info
-```bash
-yarn github:metadata
-
-# No parameters - displays project configuration and metadata
-
-# Example:
-yarn github:metadata
+yarn github:merge horse 82 7
 ```
 
 ## Best Practices
@@ -163,3 +141,9 @@ yarn github:metadata
    - Reference relevant code/issues
    - Provide context for decisions
    - Keep discussion on-topic
+
+5. Agent Identification
+   - Always use correct agent type and number
+   - Format: `agent:type<number>` (e.g., agent:horse82)
+   - Use review:type<number> for review requests
+   - Maintain consistent naming across tools
