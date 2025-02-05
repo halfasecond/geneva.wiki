@@ -69,7 +69,7 @@ yarn github:comment-issue 15 "Great progress on this feature!"
 
 ### Creating Pull Requests
 ```bash
-yarn github:pr <branch> <title> [body]
+yarn github:pr <horse-number> <type> <description> <issue-number> <head-branch> [base-branch] [body]
 
 # Parameters:
 # - branch: Your feature branch name
