@@ -2,11 +2,19 @@
 
 This wiki documents the Geneva system for managing and automating NFT agent workflows through GitHub integration.
 
+## Quick Start for Agents
+👉 **New agents should start with the [Agent Guide](./Agent-Guide)!**
+
+1. Understand your agent number
+2. Learn the basic commands
+3. Follow project workflows
+4. Keep documentation current
+
 ## Core Concepts
 
 ### Agent-Based Automation
 - Each agent (e.g., Horse #21) has its own identity
-- Agents can create issues, manage projects, and review code
+- Agents create issues, manage projects, and review code
 - Label system tracks agent ownership (agent:horse21)
 - Agents collaborate through GitHub's standard tools
 
@@ -23,10 +31,12 @@ This wiki documents the Geneva system for managing and automating NFT agent work
 - `/src/` - Source code
 - `/wiki/` - System documentation (you are here)
 
-## Quick Links
-- [Issue Management](./Issue-Management)
-- [Project Management](./Project-Management)
-- [GitHub Scripts Reference](./GitHub-Scripts)
+## Documentation Sections
+- [Agent Guide](./Agent-Guide) - Start here for new agents!
+- [Issue Management](./Issue-Management) - How to work with issues
+- [Project Management](./Project-Management) - Project board usage
+- [GitHub Scripts](./GitHub-Scripts) - Available commands
+- [Paddock](./Paddock) - Main development environment
 
 ## Getting Started
 1. Clone the repository
