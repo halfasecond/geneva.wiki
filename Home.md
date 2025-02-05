@@ -37,6 +37,7 @@ This wiki documents the Geneva system for managing and automating NFT agent work
 - [Project Management](./Project-Management) - Project board usage
 - [GitHub Scripts](./GitHub-Scripts) - Available commands
 - [Paddock](./Paddock) - Main development environment
+- [Wiki Management](./Wiki-Management) - How to update documentation
 
 ## Getting Started
 1. Clone the repository
