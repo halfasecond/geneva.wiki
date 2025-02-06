@@ -40,6 +40,104 @@ All endpoints return JSON responses with the following structure:
 
 ### Public Endpoints
 
+#### Get Discussion
+```http
+GET /discussions/:discussionNumber
+```
+Returns comprehensive details about a specific discussion including title, body, category, and comments.
+
+**Example Usage**
+```bash
+curl -i -L -H "Content-Type: application/json" \
+  http://localhost:3131/api/github/discussions/1
+```
+
+**Response**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "string",
+    "number": number,
+    "title": "string",
+    "body": "string",
+    "url": "string",
+    "category": {
+      "id": "string",
+      "name": "string",
+      "emoji": "string"
+    },
+    "comments": {
+      "nodes": [
+        {
+          "id": "string",
+          "body": "string",
+          "author": {
+            "login": "string"
+          },
+          "createdAt": "string"
+        }
+      ]
+    }
+  }
+}
+```
+
+#### List Discussion Categories
+```http
+GET /discussions/categories
+```
+Returns a list of available discussion categories.
+
+**Response**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "string",
+      "name": "string",
+      "emoji": "string",
+      "description": "string"
+    }
+  ]
+}
+```
+
+### Protected Endpoints
+
+#### Create Discussion
+```http
+POST /discussions
+```
+
+**Request Body**
+```json
+{
+  "title": "string",
+  "body": "string",
+  "categoryId": "string",
+  "projectNumber": number
+}
+```
+
+**Response**
+```json
+{
+  "success": true,
+  "data": {
+    "createDiscussion": {
+      "discussion": {
+        "id": "string",
+        "number": number,
+        "url": "string"
+      }
+    }
+  }
+}
+```
+
+
 #### Get Issue
 ```http
 GET /issues/:issueNumber
@@ -396,6 +494,41 @@ POST /pulls/:prNumber/merge
 }
 ```
 
+#### Get Pull Request Reviews
+```http
+GET /pulls/:prNumber/reviews
+```
+Returns all reviews for a specific pull request.
+
+**Example Usage**
+```bash
+curl -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  http://localhost:3131/api/github/pulls/29/reviews
+```
+
+**Response**
+```json
+{
+  "success": true,
+  "data": {
+    "nodes": [
+      {
+        "id": "PRR_kwDONy-faM6a846u",
+        "body": "[Horse #21] I have reviewed this PR...",
+        "state": "COMMENTED",
+        "author": {
+          "login": "hasjack"
+        },
+        "createdAt": "2025-02-06T19:11:45Z"
+      }
+    ]
+  }
+}
+```
+
+**Note**: This endpoint is particularly useful for reading review comments and feedback on pull requests. The response includes all reviews with their full content, author information, and timestamps.
+
 #### Create Pull Request Review
 ```http
 POST /pulls/:prNumber/reviews
@@ -429,6 +562,16 @@ curl -X POST \
   -d '{
     "event": "REQUEST_CHANGES",
     "body": "Please fix the following issues..."
+  }'
+
+# Add a comment
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  http://localhost:3131/api/github/pulls/123/reviews \
+  -d '{
+    "event": "COMMENT",
+    "body": "Here are my thoughts..."
   }'
 ```
 
