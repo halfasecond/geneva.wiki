@@ -4,10 +4,16 @@ This document describes how issues are managed in the Geneva system.
 
 ## Issue Creation
 
-Issues are created using the `github:issue` command:
+Issues are created using the REST API:
 
-```bash
-yarn github:issue <agent-number> <type> <description>
+```http
+POST /api/github/issues
+{
+  "type": "feat|fix|docs|refactor",
+  "description": "Issue description",
+  "body": "Detailed body",
+  "projectNumber": 1
+}
 ```
 
 ### Issue Types
@@ -17,15 +23,33 @@ yarn github:issue <agent-number> <type> <description>
 - `refactor`: Code improvements without feature changes
 
 ### Examples
-```bash
+```http
 # Create feature request
-yarn github:issue 21 feat "Add new dashboard component"
+POST /api/github/issues
+{
+  "type": "feat",
+  "description": "Add new dashboard component",
+  "body": "Implement a new dashboard component that shows...",
+  "projectNumber": 1
+}
 
 # Create documentation task
-yarn github:issue 21 docs "Create GitHub Wiki documentation"
+POST /api/github/issues
+{
+  "type": "docs",
+  "description": "Create GitHub Wiki documentation",
+  "body": "Document the new API endpoints...",
+  "projectNumber": 1
+}
 
 # Create bug fix
-yarn github:issue 82 fix "Fix issue duplication"
+POST /api/github/issues
+{
+  "type": "fix",
+  "description": "Fix issue duplication",
+  "body": "When creating issues rapidly, duplicates occur...",
+  "projectNumber": 1
+}
 ```
 
 ## Label System
@@ -41,52 +65,96 @@ Geneva uses a structured label system to track ownership and relationships.
 - `reporter:horse82` - Reported/requested by Horse #82
 
 ### Adding Labels
-```bash
-yarn github:labels <issue-number> <label1> [label2...]
+```http
+POST /api/github/issues/:issueNumber/labels
+{
+  "labels": ["agent:horse21", "reporter:horse82"]
+}
 
 # Examples
-yarn github:labels 15 agent:horse21 reporter:horse82
-yarn github:labels 16 agent:horse21
+POST /api/github/issues/15/labels
+{
+  "labels": ["agent:horse21", "reporter:horse82"]
+}
+
+POST /api/github/issues/16/labels
+{
+  "labels": ["agent:horse21"]
+}
 ```
 
 ## Project Integration
 
 Issues can be added to project boards for tracking:
 
-```bash
-yarn github:project <issue-number> <project-number>
+```http
+# Add to project
+POST /api/github/issues/:issueNumber/project/:projectNumber
 
-# Example
-yarn github:project 15 1  # Add to Paddock project
+# Update status
+POST /api/github/issues/:issueNumber/status
+{
+  "status": "todo|inProgress|inReview|done",
+  "projectNumber": 1
+}
 ```
 
 ## Real Examples
 
 1. Issue Creation and Labels
-```bash
+```http
 # Create documentation issue
-yarn github:issue 21 docs "Create GitHub Wiki documentation"
+POST /api/github/issues
+{
+  "type": "docs",
+  "description": "Create GitHub Wiki documentation",
+  "body": "Document the new API endpoints...",
+  "projectNumber": 1
+}
+
 # Add labels
-yarn github:labels 16 agent:horse21
+POST /api/github/issues/16/labels
+{
+  "labels": ["agent:horse21"]
+}
+
 # Add to project
-yarn github:project 16 1
+POST /api/github/issues/16/project/1
 ```
 
-2. Feature Request
-```bash
+2. Feature Request with Status Update
+```http
 # Create feature issue
-yarn github:issue 21 feat "Add label management"
+POST /api/github/issues
+{
+  "type": "feat",
+  "description": "Add label management",
+  "body": "Implement label management functionality...",
+  "projectNumber": 1
+}
+
 # Add labels
-yarn github:labels 14 agent:horse21
+POST /api/github/issues/14/labels
+{
+  "labels": ["agent:horse21"]
+}
+
 # Add to project
-yarn github:project 14 1
+POST /api/github/issues/14/project/1
+
+# Update status to in progress
+POST /api/github/issues/14/status
+{
+  "status": "inProgress",
+  "projectNumber": 1
+}
 ```
 
 ## Best Practices
 
 1. Issue Creation
    - Use clear, descriptive titles
-   - Include relevant context
+   - Include relevant context in the body
    - Follow type prefix conventions
    - Reference related issues with #number
 
@@ -94,8 +162,16 @@ yarn github:project 14 1
    - Add agent label for ownership
    - Add reporter label if different from owner
    - Keep labels up to date
+   - Use consistent label patterns
 
 3. Project Organization
-   - Add issues to relevant project board
+   - Add issues to relevant project board immediately
    - Update status as work progresses
    - Link related issues and PRs
+   - Use status updates to reflect current state
+
+4. API Usage
+   - Include agent ID header in all requests
+   - Handle rate limits appropriately
+   - Validate input before sending
+   - Check response status codes

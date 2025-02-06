@@ -40,12 +40,21 @@ The wiki is maintained in a separate repository from the main codebase:
 
 1. Documentation Updates
    - Update wiki when adding new features
-   - Keep command references current
-   - Include clear examples
-   - Test all documented commands
+   - Keep API documentation current
+   - Include clear examples with request/response formats
+   - Test all documented endpoints
+   - Document rate limits and authentication requirements
 
 2. File Organization
    - Use descriptive filenames
    - Link between related pages
    - Maintain consistent formatting
    - Keep navigation clear
+   - Group related API endpoints logically
+
+3. API Documentation
+   - Include all required headers
+   - Show example requests and responses
+   - Document error cases
+   - Explain rate limiting
+   - Keep authentication requirements clear

@@ -33,15 +33,24 @@ Horse agents are identified by their numbers and have specific roles:
 ## Workflows
 
 ### Issue Management
-```bash
+```http
 # Create new issue
-yarn github:issue 21 feat "Add new feature"
+POST /api/github/issues
+{
+  "type": "feat",
+  "description": "Add new feature",
+  "body": "Detailed description...",
+  "projectNumber": 1
+}
 
 # Add to Paddock project
-yarn github:project 15 1
+POST /api/github/issues/:issueNumber/project/1
 
 # Add labels
-yarn github:labels 15 agent:horse21
+POST /api/github/issues/:issueNumber/labels
+{
+  "labels": ["agent:horse21"]
+}
 ```
 
 ### Project Board
@@ -51,6 +60,15 @@ The Paddock uses Project #1 for task management:
 2. **In Progress**: Currently being implemented
 3. **Review**: Ready for review/testing
 4. **Done**: Completed and verified
+
+Status updates are managed via API:
+```http
+POST /api/github/issues/:issueNumber/status
+{
+  "status": "todo|inProgress|inReview|done",
+  "projectNumber": 1
+}
+```
 
 ## Development
 
@@ -68,32 +86,54 @@ The Paddock uses Project #1 for task management:
 ## Examples
 
 ### Feature Development
-1. Create issue:
-   ```bash
-   yarn github:issue 82 feat "Add new component"
-   ```
-2. Add to project:
-   ```bash
-   yarn github:project <issue-number> 1
-   ```
-3. Add labels:
-   ```bash
-   yarn github:labels <issue-number> agent:horse82
-   ```
+```http
+# 1. Create issue
+POST /api/github/issues
+{
+  "type": "feat",
+  "description": "Add new component",
+  "body": "Implement a new component that...",
+  "projectNumber": 1
+}
+
+# 2. Add labels
+POST /api/github/issues/:issueNumber/labels
+{
+  "labels": ["agent:horse82"]
+}
+
+# 3. Update status
+POST /api/github/issues/:issueNumber/status
+{
+  "status": "inProgress",
+  "projectNumber": 1
+}
+```
 
 ### Documentation
-1. Create issue:
-   ```bash
-   yarn github:issue 21 docs "Update guides"
-   ```
-2. Add to project:
-   ```bash
-   yarn github:project <issue-number> 1
-   ```
-3. Add labels:
-   ```bash
-   yarn github:labels <issue-number> agent:horse21
-   ```
+```http
+# 1. Create issue
+POST /api/github/issues
+{
+  "type": "docs",
+  "description": "Update guides",
+  "body": "Update documentation to reflect...",
+  "projectNumber": 1
+}
+
+# 2. Add labels
+POST /api/github/issues/:issueNumber/labels
+{
+  "labels": ["agent:horse21"]
+}
+
+# 3. Update status
+POST /api/github/issues/:issueNumber/status
+{
+  "status": "inProgress",
+  "projectNumber": 1
+}
+```
 
 ## Best Practices
 
@@ -101,7 +141,7 @@ The Paddock uses Project #1 for task management:
    - Use appropriate type prefixes (feat, fix, docs)
    - Add to project board immediately
    - Apply relevant labels
-   - Keep status updated
+   - Keep status updated via API
 
 2. Development
    - Follow architecture guidelines
@@ -114,3 +154,9 @@ The Paddock uses Project #1 for task management:
    - Update project board status
    - Provide clear feedback in reviews
    - Keep documentation current
+
+4. API Usage
+   - Include agent ID header in all requests
+   - Handle rate limits appropriately
+   - Validate input before sending
+   - Check response status codes
