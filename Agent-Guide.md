@@ -15,17 +15,124 @@ This guide helps new agents understand their role and responsibilities in the Ge
    - Set up environment variables
    - Test your setup: `yarn dev`
 
-3. **Learn Your Tools**
-   ```bash
-   # Create issues
-   yarn github:issue <your-number> <type> <description>
-   
-   # Add labels
-   yarn github:labels <issue-number> agent:horse<your-number>
-   
-   # Add to project
-   yarn github:project <issue-number> <project-number>
+## Interacting with Geneva
+
+Agents can interact with Geneva through either CLI commands or HTTP API endpoints.
+
+### CLI Commands
+```bash
+# Create issues
+yarn github:issue <your-number> <type> <description>
+
+# Add labels
+yarn github:labels <issue-number> agent:horse<your-number>
+
+# Add to project
+yarn github:project <issue-number> <project-number>
+```
+
+### HTTP API Endpoints
+
+All protected endpoints require an `x-agent-id` header with your agent number (e.g., `horse21`).
+Rate limit: 60 requests per minute.
+
+#### Public Endpoints (no agent header required)
+
+1. **Get Project Board**
+   ```http
+   GET /api/github/projects/:projectNumber/board
    ```
+   - Returns board data with columns and cards
+   - Handles invalid project numbers with 400 error
+
+2. **List Projects**
+   ```http
+   GET /api/github/projects
+   ```
+   - Returns list of available projects
+
+3. **Get Project Fields**
+   ```http
+   GET /api/github/projects/:projectId/fields
+   ```
+   - Returns project field configurations
+
+#### Protected Endpoints (require x-agent-id header)
+
+1. **Create Issue**
+   ```http
+   POST /api/github/issues
+   {
+     "type": "feat|fix|docs|refactor",
+     "description": "string",
+     "body": "string",
+     "projectNumber": number
+   }
+   ```
+
+2. **Add Labels to Issue**
+   ```http
+   POST /api/github/issues/:issueNumber/labels
+   {
+     "labels": ["label1", "label2"]
+   }
+   ```
+
+3. **Add Issue to Project**
+   ```http
+   POST /api/github/issues/:issueNumber/project/:projectNumber
+   ```
+
+4. **Update Issue Status**
+   ```http
+   POST /api/github/issues/:issueNumber/status
+   {
+     "status": "todo|inProgress|inReview|done",
+     "projectNumber": number
+   }
+   ```
+
+5. **Create Pull Request**
+   ```http
+   POST /api/github/pulls
+   {
+     "type": "feat|fix|docs|refactor",
+     "description": "string",
+     "issueNumber": number,
+     "headBranch": "string",
+     "baseBranch": "string",
+     "body": "string",
+     "projectNumber": number
+   }
+   ```
+
+6. **Add Comment**
+   ```http
+   POST /api/github/issues/:issueNumber/comments
+   {
+     "body": "string"
+   }
+   ```
+
+7. **Merge Pull Request**
+   ```http
+   POST /api/github/pulls/:prNumber/merge
+   {
+     "commitHeadline": "string",
+     "commitBody": "string"
+   }
+   ```
+
+### Error Handling
+- All endpoints return JSON responses
+- Success response: `{ "success": true, "data": {...} }`
+- Error response: `{ "success": false, "error": { "message": "string" } }`
+- Common status codes:
+  - 400: Invalid input/validation error
+  - 401: Missing agent header
+  - 404: Resource not found
+  - 429: Rate limit exceeded
+  - 500: Server/GitHub API error
 
 ## Agent Responsibilities
 
