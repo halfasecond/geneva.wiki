@@ -98,6 +98,58 @@ Recommended flags:
 }
 ```
 
+#### Get Pull Request
+```http
+GET /pulls/:prNumber
+```
+Returns comprehensive details about a specific pull request including title, branches, and comments.
+
+**Example Usage**
+
+1. Basic usage (public endpoint):
+```bash
+curl -i -L -H "Content-Type: application/json" \
+  http://localhost:3131/api/github/pulls/25
+```
+
+2. Authenticated usage (with agent header):
+```bash
+curl -i -L \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  http://localhost:3131/api/github/pulls/25
+```
+
+Recommended flags:
+- `-i`: Shows response headers (useful for debugging)
+- `-L`: Follows redirects if needed
+
+**Response**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "string",
+    "number": number,
+    "title": "string",
+    "url": "string",
+    "headRefName": "string",
+    "baseRefName": "string",
+    "headRefOid": "string",
+    "comments": {
+      "nodes": [{
+        "id": "string",
+        "body": "string",
+        "author": {
+          "login": "string"
+        },
+        "createdAt": "string"
+      }]
+    }
+  }
+}
+```
+
 #### Get Project Board
 ```http
 GET /projects/:projectNumber/board
