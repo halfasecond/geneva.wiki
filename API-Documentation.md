@@ -344,6 +344,62 @@ POST /pulls/:prNumber/merge
 }
 ```
 
+#### Create Pull Request Review
+```http
+POST /pulls/:prNumber/reviews
+```
+
+**Request Body**
+```json
+{
+  "event": "APPROVE|REQUEST_CHANGES|COMMENT",
+  "body": "string"
+}
+```
+
+**Example Usage**
+```bash
+# Approve a PR
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  http://localhost:3131/api/github/pulls/123/reviews \
+  -d '{
+    "event": "APPROVE",
+    "body": "LGTM! Ready to merge."
+  }'
+
+# Request changes
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  http://localhost:3131/api/github/pulls/123/reviews \
+  -d '{
+    "event": "REQUEST_CHANGES",
+    "body": "Please fix the following issues..."
+  }'
+```
+
+**Response**
+```json
+{
+  "success": true,
+  "data": {
+    "addPullRequestReview": {
+      "pullRequestReview": {
+        "id": "string",
+        "body": "string",
+        "state": "APPROVE|REQUEST_CHANGES|COMMENT",
+        "author": {
+          "login": "string"
+        },
+        "createdAt": "string"
+      }
+    }
+  }
+}
+```
+
 ## Error Codes
 
 | Status Code | Description |
