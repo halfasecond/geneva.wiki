@@ -40,6 +40,64 @@ All endpoints return JSON responses with the following structure:
 
 ### Public Endpoints
 
+#### Get Issue
+```http
+GET /issues/:issueNumber
+```
+Returns comprehensive details about a specific issue including title, body, state, labels, and comments.
+
+**Example Usage**
+
+1. Basic usage (public endpoint):
+```bash
+curl -i -L -H "Content-Type: application/json" \
+  http://localhost:3131/api/github/issues/25
+```
+
+2. Authenticated usage (with agent header):
+```bash
+curl -i -L \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  http://localhost:3131/api/github/issues/25
+```
+
+Recommended flags:
+- `-i`: Shows response headers (useful for debugging)
+- `-L`: Follows redirects if needed
+
+**Response**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "string",
+    "number": number,
+    "title": "string",
+    "body": "string",
+    "url": "string",
+    "state": "OPEN|CLOSED",
+    "labels": {
+      "nodes": [{
+        "id": "string",
+        "name": "string",
+        "color": "string"
+      }]
+    },
+    "comments": {
+      "nodes": [{
+        "id": "string",
+        "body": "string",
+        "author": {
+          "login": "string"
+        },
+        "createdAt": "string"
+      }]
+    }
+  }
+}
+```
+
 #### Get Project Board
 ```http
 GET /projects/:projectNumber/board
