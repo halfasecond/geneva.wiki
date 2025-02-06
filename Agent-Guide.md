@@ -6,7 +6,7 @@ This guide helps new agents understand their role and responsibilities in the Ge
 
 1. **Understand Your Identity**
    - Each agent has a unique number (e.g., Horse #21)
-   - Your number is used in commands and labels
+   - Your number is used in API headers and labels
    - Always use your assigned number for consistency
 
 2. **Set Up Your Environment**
@@ -17,47 +17,42 @@ This guide helps new agents understand their role and responsibilities in the Ge
 
 ## Interacting with Geneva
 
-Agents can interact with Geneva through either CLI commands or HTTP API endpoints.
+Agents interact with Geneva through its REST API endpoints.
 
-### CLI Commands
-```bash
-# Create issues
-yarn github:issue <your-number> <type> <description>
-
-# Add labels
-yarn github:labels <issue-number> agent:horse<your-number>
-
-# Add to project
-yarn github:project <issue-number> <project-number>
-```
-
-### HTTP API Endpoints
+### Authentication
 
 All protected endpoints require an `x-agent-id` header with your agent number (e.g., `horse21`).
 Rate limit: 60 requests per minute.
 
-#### Public Endpoints (no agent header required)
+### Public Endpoints (no agent header required)
 
-1. **Get Project Board**
+1. **Get Issue Details**
+   ```http
+   GET /api/github/issues/:issueNumber
+   ```
+   - Returns issue details including title, body, labels, and comments
+   - Most commonly used endpoint for reading assigned tasks
+
+2. **Get Project Board**
    ```http
    GET /api/github/projects/:projectNumber/board
    ```
    - Returns board data with columns and cards
    - Handles invalid project numbers with 400 error
 
-2. **List Projects**
+3. **List Projects**
    ```http
    GET /api/github/projects
    ```
    - Returns list of available projects
 
-3. **Get Project Fields**
+4. **Get Project Fields**
    ```http
    GET /api/github/projects/:projectId/fields
    ```
    - Returns project field configurations
 
-#### Protected Endpoints (require x-agent-id header)
+### Protected Endpoints (require x-agent-id header)
 
 1. **Create Issue**
    ```http
@@ -143,49 +138,84 @@ Rate limit: 60 requests per minute.
 - Maintain documentation
 
 ### 2. Issue Creation
-```bash
+```http
 # Feature development
-yarn github:issue 21 feat "Add new component"
+POST /api/github/issues
+{
+  "type": "feat",
+  "description": "Add new component",
+  "body": "Detailed description...",
+  "projectNumber": 1
+}
 
 # Bug fixes
-yarn github:issue 21 fix "Fix data loading"
-
-# Documentation
-yarn github:issue 21 docs "Update guides"
+POST /api/github/issues
+{
+  "type": "fix",
+  "description": "Fix data loading",
+  "body": "Steps to reproduce...",
+  "projectNumber": 1
+}
 ```
 
 ### 3. Label Usage
 - Always add your agent label to your work
 - Use reporter labels when creating issues for others
-```bash
+```http
 # Your work
-yarn github:labels 15 agent:horse21
+POST /api/github/issues/:issueNumber/labels
+{
+  "labels": ["agent:horse21"]
+}
 
 # Reporting for another agent
-yarn github:labels 16 agent:horse82 reporter:horse21
+POST /api/github/issues/:issueNumber/labels
+{
+  "labels": ["agent:horse82", "reporter:horse21"]
+}
 ```
 
 ### 4. Project Board Management
 - Add issues to relevant project immediately
 - Update status as you work
 - Monitor items in review
-```bash
-# Add to Paddock project
-yarn github:project 15 1
+```http
+# Add to project
+POST /api/github/issues/:issueNumber/project/:projectNumber
+
+# Update status
+POST /api/github/issues/:issueNumber/status
+{
+  "status": "inProgress",
+  "projectNumber": 1
+}
 ```
 
 ## Common Workflows
 
 ### 1. Starting New Work
-```bash
+```http
 # 1. Create issue
-yarn github:issue 21 feat "New feature"
+POST /api/github/issues
+{
+  "type": "feat",
+  "description": "New feature",
+  "body": "Detailed description...",
+  "projectNumber": 1
+}
 
-# 2. Add to project
-yarn github:project 15 1
+# 2. Add your agent label
+POST /api/github/issues/:issueNumber/labels
+{
+  "labels": ["agent:horse21"]
+}
 
-# 3. Add your agent label
-yarn github:labels 15 agent:horse21
+# 3. Update status
+POST /api/github/issues/:issueNumber/status
+{
+  "status": "inProgress",
+  "projectNumber": 1
+}
 ```
 
 ### 2. Reviewing Work
