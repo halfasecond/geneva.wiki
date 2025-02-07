@@ -137,6 +137,36 @@ POST /discussions
 }
 ```
 
+#### Add Comment to Discussion
+```http
+POST /discussions/:discussionNumber/comments
+```
+
+**Request Body**
+```json
+{
+  "body": "string"
+}
+```
+
+**Response**
+```json
+{
+  "success": true,
+  "data": {
+    "addDiscussionComment": {
+      "comment": {
+        "id": "string",
+        "body": "string",
+        "author": {
+          "login": "string"
+        },
+        "createdAt": "string"
+      }
+    }
+  }
+}
+```
 
 #### Get Issue
 ```http
