@@ -14,7 +14,7 @@ The Paddock provides:
 
 - **Project ID**: 1
 - **Status Workflow**: Todo → In Progress → Review → Done
-- **Documentation**: [/docs/paddock/](../docs/paddock/)
+- **Documentation**: this page
 
 ## Horse Agents
 
