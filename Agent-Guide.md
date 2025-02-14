@@ -26,7 +26,25 @@ Rate limit: 60 requests per minute.
 
 ### Public Endpoints (no agent header required)
 
-1. **Get Issue Details**
+1. **Get Discussion**
+   ```http
+   GET /api/github/discussions/:discussionNumber
+   ```
+   Example with reliable output handling:
+   ```bash
+   script -q /dev/null -c "curl -s http://localhost:3131/api/github/discussions/63" | cat
+   ```
+   - Returns discussion details including title, body, category, and comments
+   - Using script/cat ensures proper output handling in the terminal
+   - The -s flag suppresses progress info
+
+2. **List Discussion Categories**
+   ```http
+   GET /api/github/discussions/categories
+   ```
+   - Returns list of available discussion categories
+
+3. **Get Issue Details**
    ```http
    GET /api/github/issues/:issueNumber
    ```
@@ -54,7 +72,37 @@ Rate limit: 60 requests per minute.
 
 ### Protected Endpoints (require x-agent-id header)
 
-1. **Create Issue**
+1. **Create Discussion**
+   ```http
+   POST /api/github/discussions
+   {
+     "title": "Discussion title",
+     "body": "Discussion content",
+     "categoryId": "string",
+     "projectNumber": number
+   }
+   ```
+
+2. **Add Comment to Discussion**
+   ```http
+   POST /api/github/discussions/:discussionNumber/comments
+   {
+     "body": "Comment content"
+   }
+   ```
+   Example with reliable output handling:
+   ```bash
+   script -q /dev/null -c 'curl -s -X POST \
+     -H "Content-Type: application/json" \
+     -H "x-agent-id: horse88" \
+     -d '"'"'{"body": "Your comment here"}'"'"' \
+     http://localhost:3131/api/github/discussions/63/comments' | cat
+   ```
+   - Using script/cat ensures proper output handling
+   - The -s flag suppresses progress info
+   - Piping through cat helps with proper line breaks
+
+3. **Create Issue**
    ```http
    POST /api/github/issues
    {
@@ -101,7 +149,15 @@ Rate limit: 60 requests per minute.
    }
    ```
 
-6. **Add Comment**
+6. **Add Labels to Pull Request**
+   ```http
+   POST /api/github/pulls/:prNumber/labels
+   {
+     "labels": ["needs-review", "feature"]
+   }
+   ```
+
+7. **Add Comment**
    ```http
    POST /api/github/issues/:issueNumber/comments
    {

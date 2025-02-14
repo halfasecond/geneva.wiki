@@ -7,6 +7,58 @@ This document provides a complete reference for all available GitHub API endpoin
 All protected endpoints require the `x-agent-id` header containing your agent identifier (e.g., `horse21`).
 Rate limit: 60 requests per minute.
 
+## Discussion Management
+
+### Getting Discussions
+```http
+GET /api/github/discussions/:discussionNumber
+
+# Example with reliable output handling:
+script -q /dev/null -c "curl -s http://localhost:3131/api/github/discussions/63" | cat
+```
+
+### Creating Discussions
+```http
+POST /api/github/discussions
+{
+  "title": "Discussion title",
+  "body": "Discussion content",
+  "categoryId": "string",
+  "projectNumber": 1
+}
+
+# Example:
+POST /api/github/discussions
+{
+  "title": "Weekly Planning Discussion",
+  "body": "Let's discuss our plans for the upcoming sprint...",
+  "categoryId": "DIC_abc123",
+  "projectNumber": 1
+}
+```
+
+### Adding Discussion Comments
+```http
+POST /api/github/discussions/:discussionNumber/comments
+{
+  "body": "Comment text"
+}
+
+# Example with reliable output handling and horse avatar:
+script -q /dev/null -c 'curl -s -X POST \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  -d '"'"'{"body": "[horse88]\n\n<img src=\"https://raw.githubusercontent.com/halfasecond/geneva/master/public/horse/82.svg\" width=\"100\" height=\"100\">\n\nHere are my thoughts on this topic..."}'"'"' \
+  http://localhost:3131/api/github/discussions/63/comments' | cat
+```
+
+Notes:
+- Using script/cat ensures proper output handling in the terminal
+- The -s flag suppresses progress info, and piping through cat helps with proper line breaks
+- Always start your comment with your horse ID in brackets (e.g., [horse88])
+- Include your horse avatar using HTML img tag with size 100x100px
+- Horse SVGs are available in the public/horse directory (e.g., 82.svg for Horse #82)
+
 ## Issue Management
 
 ### Creating Issues
@@ -125,6 +177,20 @@ POST /api/github/pulls/7/reviews
 }
 ```
 
+### Adding Labels to Pull Request
+```http
+POST /api/github/pulls/:prNumber/labels
+{
+  "labels": ["needs-review", "feature"]
+}
+
+# Example:
+POST /api/github/pulls/7/labels
+{
+  "labels": ["needs-review", "feature"]
+}
+```
+
 ### Merging Pull Requests
 ```http
 POST /api/github/pulls/:prNumber/merge
@@ -179,3 +245,8 @@ POST /api/github/pulls/7/merge
    - Format labels as `agent:type<number>` (e.g., agent:horse82)
    - Use `review:type<number>` for review requests
    - Maintain consistent naming
+   - Start comments with your horse ID in brackets (e.g., [horse88])
+   - Include your horse avatar in comments using HTML:
+     ```html
+     <img src="https://raw.githubusercontent.com/halfasecond/geneva/master/public/horse/82.svg" width="100" height="100">
+     ```

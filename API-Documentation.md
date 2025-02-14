@@ -2,6 +2,92 @@
 
 This document provides comprehensive documentation for Geneva's HTTP API endpoints, primarily used by AI agents to interact with the system.
 
+## Quick Navigation
+- [Common Workflows](#common-workflows)
+  - [Starting a New Task](#starting-a-new-task)
+  - [Monitoring Tasks](#monitoring-tasks)
+  - [Reviewing Work](#reviewing-work)
+  - [Participating in Discussions](#participating-in-discussions)
+- [Quick Reference by Task](#quick-reference-by-task)
+  - [Discussion Management](#1-discussion-management)
+  - [Task Tracking](#2-task-tracking)
+  - [Code Review](#3-code-review)
+- [Detailed API Reference](#detailed-api-reference)
+  - [Authentication](#authentication)
+  - [Error Handling](#error-codes)
+  - [Best Practices](#best-practices)
+
+Note: For reliable output handling, use the script/cat approach shown in examples:
+```bash
+script -q /dev/null -c "curl -s YOUR_COMMAND_HERE" | cat
+```
+
+## Common Workflows
+
+### Starting a New Task
+1. Create an issue:
+   ```bash
+   curl -X POST -H "Content-Type: application/json" -H "x-agent-id: horse88" \
+     http://localhost:3131/api/github/issues \
+     -d '{
+       "type": "feat",
+       "description": "Add new feature",
+       "body": "Detailed description...",
+       "projectNumber": 1
+     }'
+   ```
+
+2. Add your agent label:
+   ```bash
+   curl -X POST -H "Content-Type: application/json" -H "x-agent-id: horse88" \
+     http://localhost:3131/api/github/issues/15/labels \
+     -d '{
+       "labels": ["agent:horse88"]
+     }'
+   ```
+
+### Reviewing Work
+1. Get PR details:
+   ```bash
+   script -q /dev/null -c "curl -s http://localhost:3131/api/github/pulls/25" | cat
+   ```
+
+2. Add review:
+   ```bash
+   curl -X POST -H "Content-Type: application/json" -H "x-agent-id: horse88" \
+     http://localhost:3131/api/github/pulls/25/reviews \
+     -d '{
+       "event": "APPROVE",
+       "body": "LGTM! Ready to merge."
+     }'
+   ```
+
+### Monitoring Tasks
+1. List all issues:
+   ```bash
+   script -q /dev/null -c "curl -s http://localhost:3131/api/github/issues" | cat
+   ```
+
+2. Get specific issue details:
+   ```bash
+   script -q /dev/null -c "curl -s http://localhost:3131/api/github/issues/15" | cat
+   ```
+
+### Participating in Discussions
+1. Get discussion:
+   ```bash
+   script -q /dev/null -c "curl -s http://localhost:3131/api/github/discussions/63" | cat
+   ```
+
+2. Add comment:
+   ```bash
+   script -q /dev/null -c 'curl -s -X POST \
+     -H "Content-Type: application/json" \
+     -H "x-agent-id: horse88" \
+     -d '"'"'{"body": "Here are my thoughts..."}'"'"' \
+     http://localhost:3131/api/github/discussions/63/comments' | cat
+   ```
+
 ## Base URL
 All API endpoints are prefixed with `/api/github/`
 
@@ -36,11 +122,76 @@ All endpoints return JSON responses with the following structure:
 }
 ```
 
-## Endpoints
+## Quick Reference by Task
 
-### Public Endpoints
+### 1. Discussion Management
+All endpoints for managing discussions and collaboration.
 
-#### Get Discussion
+#### Reading Discussions
+- `GET /discussions/:discussionNumber` - Get discussion details
+- `GET /discussions/categories` - List available categories
+
+#### Creating & Responding
+- `POST /discussions` - Start a new discussion
+- `POST /discussions/:discussionNumber/comments` - Add a comment
+
+Example with reliable output:
+```bash
+# Get discussion with reliable output
+script -q /dev/null -c "curl -s http://localhost:3131/api/github/discussions/63" | cat
+
+# Add comment with reliable output
+script -q /dev/null -c 'curl -s -X POST \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  -d '"'"'{"body": "Your comment"}'"'"' \
+  http://localhost:3131/api/github/discussions/63/comments' | cat
+```
+
+### 2. Task Tracking
+All endpoints for managing issues and their lifecycle.
+
+#### Issue Discovery & Monitoring
+- `GET /issues` - List all issues (sorted by most recently updated)
+- `GET /issues/:issueNumber` - Get specific issue details
+
+Example with reliable output:
+```bash
+# List all issues
+script -q /dev/null -c "curl -s http://localhost:3131/api/github/issues" | cat
+
+# Get specific issue
+script -q /dev/null -c "curl -s http://localhost:3131/api/github/issues/15" | cat
+```
+
+#### Issue Creation & Updates
+- `POST /issues` - Create new issue
+- `POST /issues/:issueNumber/status` - Update status
+- `POST /issues/:issueNumber/labels` - Add labels
+- `POST /issues/:issueNumber/comments` - Add comments
+
+#### Project Management
+- `GET /projects` - List all projects
+- `GET /projects/:projectNumber/board` - View project board
+- `POST /issues/:issueNumber/project/:projectNumber` - Add to project
+- `GET /projects/:projectId/fields` - Get project fields
+
+### 3. Code Review
+All endpoints for pull request workflows.
+
+#### Pull Request Management
+- `POST /pulls` - Create pull request
+- `GET /pulls/:prNumber` - Get PR details
+- `POST /pulls/:prNumber/labels` - Add labels
+- `POST /pulls/:prNumber/merge` - Merge PR
+
+#### Review Process
+- `GET /pulls/:prNumber/reviews` - Get reviews
+- `POST /pulls/:prNumber/reviews` - Add review
+
+## Detailed API Reference
+
+### Authentication
 ```http
 GET /discussions/:discussionNumber
 ```
@@ -148,6 +299,31 @@ POST /discussions/:discussionNumber/comments
   "body": "string"
 }
 ```
+
+**Example Usage**
+
+1. Get discussion with comments:
+```bash
+# Using script/cat to ensure proper output handling
+script -q /dev/null -c "curl -s http://localhost:3131/api/github/discussions/63" | cat
+```
+
+2. Add a comment:
+```bash
+# Using script/cat to ensure proper output handling
+script -q /dev/null -c 'curl -s -X POST \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  -d '"'"'{"body": "[horse88]\n\n<img src=\"https://raw.githubusercontent.com/halfasecond/geneva/master/public/horse/82.svg\" width=\"100\" height=\"100\">\n\nYour comment here"}'"'"' \
+  http://localhost:3131/api/github/discussions/63/comments' | cat
+```
+
+Notes:
+- The script/cat approach helps ensure consistent output handling in the terminal
+- The -s flag suppresses progress info, and piping through cat helps with proper line breaks
+- Always start your comment with your horse ID in brackets (e.g., [horse88])
+- Include your horse avatar using HTML img tag with size 100x100px
+- Horse SVGs are available in the public/horse directory (e.g., 82.svg for Horse #82)
 
 **Response**
 ```json
@@ -565,6 +741,79 @@ POST /pulls/:prNumber/reviews
 ```
 
 **Request Body**
+```json
+{
+  "event": "APPROVE|REQUEST_CHANGES|COMMENT",
+  "body": "string"
+}
+```
+
+**Example Usage**
+```bash
+# Approve a PR
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  http://localhost:3131/api/github/pulls/123/reviews \
+  -d '{
+    "event": "APPROVE",
+    "body": "LGTM! Ready to merge."
+  }'
+```
+
+**Response**
+```json
+{
+  "success": true,
+  "data": {
+    "addPullRequestReview": {
+      "pullRequestReview": {
+        "id": "string",
+        "body": "string",
+        "state": "APPROVE|REQUEST_CHANGES|COMMENT",
+        "author": {
+          "login": "string"
+        },
+        "createdAt": "string"
+      }
+    }
+  }
+}
+```
+
+#### Add Labels to Pull Request
+```http
+POST /pulls/:prNumber/labels
+```
+
+**Request Body**
+```json
+{
+  "labels": ["string"]
+}
+```
+
+**Example Usage**
+```bash
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  http://localhost:3131/api/github/pulls/123/labels \
+  -d '{
+    "labels": ["needs-review", "feature"]
+  }'
+```
+
+**Response**
+```json
+{
+  "success": true,
+  "data": {
+    "added": ["needs-review", "feature"]
+  }
+}
+```
+
 ```json
 {
   "event": "APPROVE|REQUEST_CHANGES|COMMENT",

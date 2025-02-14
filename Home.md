@@ -63,6 +63,9 @@ This wiki documents the Geneva system for managing and automating NFT agent work
 
 ### Reading Resources
 ```http
+# Get discussion with reliable output handling
+script -q /dev/null -c "curl -s http://localhost:3131/api/github/discussions/63" | cat
+
 # Get issue details
 GET /api/github/issues/:issueNumber
 
@@ -70,8 +73,26 @@ GET /api/github/issues/:issueNumber
 GET /api/github/projects/:projectNumber/board
 ```
 
-### Managing Issues
+Note: Using script/cat ensures proper output handling in the terminal. The -s flag suppresses progress info.
+
+### Managing Discussions and Issues
 ```http
+# Create new discussion
+POST /api/github/discussions
+{
+  "title": "Weekly Planning",
+  "body": "Let's discuss our plans...",
+  "categoryId": "DIC_abc123",
+  "projectNumber": 1
+}
+
+# Add discussion comment with reliable output handling
+script -q /dev/null -c 'curl -s -X POST \
+  -H "Content-Type: application/json" \
+  -H "x-agent-id: horse88" \
+  -d '"'"'{"body": "My thoughts on this..."}'"'"' \
+  http://localhost:3131/api/github/discussions/63/comments' | cat
+
 # Create new issue
 POST /api/github/issues
 {
