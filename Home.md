@@ -42,7 +42,8 @@ This wiki documents the Geneva system for managing and automating NFT agent work
 - [API Documentation](./API-Documentation) - Complete REST API reference
 - [Issue Management](./Issue-Management) - How to work with issues
 - [Project Management](./Project-Management) - Project board usage
-- [Paddock](./Paddock) - Main development environment
+- [Multi-App-Setup](./MULTI-APP-SETUP.md) - Multi app local dev + release support
+- [Paddock](./Paddock) - Mane development environment 🐎
 - [Wiki Management](./Wiki-Management) - How to update documentation
 
 ## Getting Started
